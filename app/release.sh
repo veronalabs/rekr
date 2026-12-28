@@ -10,7 +10,7 @@ esac
 export SIGN_ID
 version=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' assets/Info.plist)
 app=build/Rekr.app
-dmg="build/Rekr-$version-arm64.dmg"
+dmg="build/Rekr-$version-universal.dmg"
 ./build.sh
 codesign --force --timestamp --options runtime --entitlements assets/Rekr.entitlements --sign "$SIGN_ID" "$app"
 codesign --verify --strict --verbose "$app"

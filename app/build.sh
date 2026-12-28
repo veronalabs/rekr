@@ -8,7 +8,10 @@ PATH="$HOME/.blood/bin:$PATH"
 app=build/Rekr.app
 : "${SIGN_ID:=$(security find-identity -v -p codesigning | awk '/Apple Development/ { print $2; exit }')}"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
-blood build -o "$app/Contents/MacOS/rekr"
+for arch in arm64 x86_64; do
+  blood build --target "$arch-apple-darwin" -o "build/rekr-$arch"
+done
+lipo -create build/rekr-arm64 build/rekr-x86_64 -output "$app/Contents/MacOS/rekr"
 cp assets/Info.plist "$app/Contents/Info.plist"
 cp assets/Rekr.icns "$app/Contents/Resources/Rekr.icns"
 codesign --force --options runtime --entitlements assets/Rekr.entitlements --sign "${SIGN_ID:--}" "$app"

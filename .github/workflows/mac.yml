@@ -16,7 +16,7 @@ jobs:
     defaults:
       run:
         working-directory: app
-    runs-on: macos-latest
+    runs-on: macos-15
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
@@ -42,15 +42,16 @@ jobs:
           mkdir build/mount
           hdiutil attach -readonly -nobrowse -mountpoint "$PWD/build/mount" build/Rekr.dmg
           trap 'hdiutil detach "$PWD/build/mount"' EXIT
-          codesign --verify --strict build/mount/Rekr.app
+          codesign --verify --all-architectures --strict build/mount/Rekr.app
           test "$(readlink build/mount/Applications)" = /Applications
-          test "$(lipo -archs build/mount/Rekr.app/Contents/MacOS/rekr)" = arm64
+          archs=$(lipo -archs build/mount/Rekr.app/Contents/MacOS/rekr)
+          [[ " $archs " == *" arm64 "* && " $archs " == *" x86_64 "* ]]
           cd build
           shasum -a 256 Rekr.dmg > Rekr.dmg.sha256
           cd ..
       - uses: actions/upload-artifact@v7
         with:
-          name: Rekr-arm64
+          name: Rekr-universal
           path: |
             app/build/Rekr.dmg
             app/build/Rekr.dmg.sha256
@@ -64,7 +65,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v6
         with:
-          name: Rekr-arm64
+          name: Rekr-universal
           path: build
       - name: Publish DMG and checksum
         env:
@@ -77,6 +78,6 @@ jobs:
           [[ "$GITHUB_REF_NAME" != *-* ]] || flags+=(--prerelease)
           gh release create "$GITHUB_REF_NAME" Rekr.dmg Rekr.dmg.sha256 \
             --repo "$GITHUB_REPOSITORY" --verify-tag "${flags[@]}" --title "Rekr $GITHUB_REF_NAME" \
-            --notes "[Download Rekr.dmg]($url) · Apple silicon · macOS 15+
+            --notes "[Download Rekr.dmg]($url) · Apple silicon and experimental Intel support · macOS 15+
 
           Open the disk image and drag Rekr into Applications. This build is ad hoc signed and not notarized. macOS may block it on first launch."

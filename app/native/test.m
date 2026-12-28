@@ -25,7 +25,12 @@ static void snap(NSString *dir, NSString *name) {
 static uint32_t click(NSString *title) {
   for (NSView *v in row.arrangedSubviews)
     if ([v isKindOfClass:PillButton.class] && ([((PillButton *)v).title isEqual:title] || [((PillButton *)v).toolTip isEqual:title])) {
-      [(PillButton *)v performClick:nil];
+      PillButton *b = (PillButton *)v;
+      if (b.event == REKR_VIDEO || b.event == REKR_IMAGE) {
+        CHECK(!b.title.length && b.image && b.imagePosition == NSImageOnly);
+        CHECK([b.accessibilityLabel isEqual:title] && [b.toolTip isEqual:title]);
+      }
+      [b performClick:nil];
       return rekr_next_event();
     }
   return 0;

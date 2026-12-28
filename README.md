@@ -6,7 +6,7 @@ A tiny screen recorder and screenshot tool for macOS by [VeronaLabs](https://ver
 
 ## Download the preview
 
-[Download Rekr for Apple silicon](https://rekr.veronalabs.com/) · macOS 15 or later · [GitHub releases and checksums](https://github.com/veronalabs/rekr/releases)
+[Download Rekr for Mac](https://rekr.veronalabs.com/) · macOS 15 or later · [GitHub releases and checksums](https://github.com/veronalabs/rekr/releases)
 
 This test build is ad hoc signed and has not been notarized by Apple. macOS may block it on first launch. See [Apple’s guidance](https://support.apple.com/en-us/102445) or build from source below.
 
@@ -20,7 +20,7 @@ We wanted to press Record, press Stop and paste. So we built that and left out t
 
 ## Use it
 
-1. Pick Video or Image, then Screen, Window or Area, and press **Record** (or ⌥⌘R anywhere).
+1. Choose the video camera for video or the still camera for screenshots. Pick Screen, Window or Area, then press **Record** or **Capture** (⌥⌘R).
 2. Press **Stop** (or ⌥⌘R again).
 3. Press ⌘V in Slack, Mail, Finder or wherever the video goes.
 
@@ -64,7 +64,7 @@ open build/Rekr.app
 
 ## GitHub Actions
 
-Pull requests and main builds run the tests and package an ad hoc signed DMG for Apple silicon. The workflow mounts the image to verify the app, architecture and Applications shortcut. Preview tags such as `v0.1.0-preview.3` also publish Rekr.dmg and its SHA-256 checksum as a prerelease. Stable tags such as `v1.0.0` publish a regular release. Each successful release refreshes the Astro site with the newest published Rekr.dmg. Apple deployment is separate.
+Pull requests and main builds run the tests and package an ad hoc signed Universal DMG for Apple silicon and Intel. Intel support is experimental. The workflow mounts the image to verify the app, architecture and Applications shortcut. Preview tags such as `v0.1.0-preview.3` also publish Rekr.dmg and its SHA-256 checksum as a prerelease. Stable tags such as `v1.0.0` publish a regular release. Each successful release refreshes the Astro site with the newest published Rekr.dmg. Apple deployment is separate.
 
 Run `SIGN_ID=- ./build.sh` and then `./package-dmg.sh` to create build/Rekr.dmg locally.
 

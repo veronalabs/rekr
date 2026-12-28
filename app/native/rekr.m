@@ -719,6 +719,14 @@ void rekr_set_pref(const uint8_t *key, size_t n, uint32_t value) {
   [NSUserDefaults.standardUserDefaults setInteger:value forKey:str(key, n)];
 }
 
+static PillButton *captureButton(NSString *label, NSString *symbol, uint32_t event, BOOL selected) {
+  PillButton *b = button(@"", symbol, event, selected ? rgb(0x4a5154) : NSColor.clearColor, NSColor.whiteColor);
+  b.toolTip = label;
+  b.accessibilityLabel = label;
+  b.accessibilitySelected = selected;
+  return b;
+}
+
 static NSView *divider(void) {
   NSView *line = gap(1);
   line.wantsLayer = YES;
@@ -734,8 +742,8 @@ void rekr_show_ready(uint32_t image, uint32_t mode, uint32_t mic) {
   mics.toolTip = @"Choose a microphone";
   NSColor *on = rgb(0x4a5154), *off = NSColor.clearColor, *fg = NSColor.whiteColor;
   NSMutableArray *v = [@[
-    button(@"Video", @"video", REKR_VIDEO, image ? off : on, fg),
-    button(@"Image", @"camera", REKR_IMAGE, image ? on : off, fg), divider(),
+    captureButton(@"Video", @"video", REKR_VIDEO, !image),
+    captureButton(@"Image", @"camera", REKR_IMAGE, image), divider(),
     button(@"Screen", @"display", REKR_SCREEN, mode == 0 ? on : off, fg),
     button(@"Window", @"macwindow", REKR_WINDOW, mode == 1 ? on : off, fg),
     button(@"Area", @"viewfinder", REKR_AREA, mode == 2 ? on : off, fg), divider()
