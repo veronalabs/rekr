@@ -2,6 +2,7 @@
 #import <AVFoundation/AVFoundation.h>
 #import <AppKit/AppKit.h>
 #import <Carbon/Carbon.h>
+#import <ImageIO/ImageIO.h>
 #import <ScreenCaptureKit/ScreenCaptureKit.h>
 #import <VideoToolbox/VideoToolbox.h>
 #include <sys/resource.h>
@@ -278,7 +279,7 @@ static NSTextField *timeLabel;
 static NSTimer *ticker, *expiry;
 static Recorder *rec;
 static NSURL *pending;
-static BOOL pendingMic, pendingH264, picking, micIsOn;
+static BOOL pendingImage, pendingMic, pendingH264, picking, micIsOn;
 static BOOL awaitingPermission;     // macOS only applies a new permission to a fresh start
 static BOOL startOnPick;            // Record was pressed first, so start as soon as something is picked
 static SCContentFilter *pickedWindow;
@@ -359,7 +360,45 @@ static NSImage *mark(BOOL recording) {
   return i;
 }
 
+// One frame, written as HEIC: the still counterpart of HEVC, and like it a fraction of the size.
+// "Plays Everywhere" writes PNG instead.
+static void shoot(SCContentFilter *filter, CGRect source) {
+  Recorder *r = rec = [Recorder new];
+  NSURL *url = pending;
+  BOOL png = pendingH264;
+  CGSize points = CGRectIsEmpty(source) ? filter.contentRect.size : source.size;
+  double scale = filter.pointPixelScale;
+  SCStreamConfiguration *c = [SCStreamConfiguration new];
+  c.width = MAX(1, (size_t)(points.width * scale));
+  c.height = MAX(1, (size_t)(points.height * scale));
+  if (!CGRectIsEmpty(source)) c.sourceRect = source;
+  c.colorSpaceName = kCGColorSpaceSRGB;
+  c.showsCursor = NO;
+  c.ignoreShadowsSingleWindow = YES;
+  [SCScreenshotManager captureImageWithFilter:filter configuration:c completionHandler:^(CGImageRef image, NSError *e) {
+    logError(@"capture image", e);
+    if (!image) return push(REKR_FAILED);
+    r.thumb = [Recorder shrink:image];
+    NSMutableData *data = [NSMutableData new];
+    CGImageDestinationRef d = CGImageDestinationCreateWithData((__bridge CFMutableDataRef)data,
+                                                               png ? CFSTR("public.png") : CFSTR("public.heic"), 1, NULL);
+    if (!d) return push(REKR_FAILED);
+    CGImageDestinationAddImage(d, image, (__bridge CFDictionaryRef)@{
+      (id)kCGImageDestinationLossyCompressionQuality : @0.6, // small text stays sharp; PNG ignores it
+      (id)kCGImagePropertyDPIWidth : @(72 * scale), // opens at the size it had on screen
+      (id)kCGImagePropertyDPIHeight : @(72 * scale),
+    });
+    BOOL ok = CGImageDestinationFinalize(d);
+    CFRelease(d);
+    NSError *err = nil;
+    ok = ok && [data writeToURL:url options:NSDataWritingAtomic error:&err];
+    logError(@"write image", err);
+    push(ok ? REKR_FINISHED : REKR_FAILED);
+  }];
+}
+
 static void begin(SCContentFilter *filter, CGRect source) {
+  if (pendingImage) return shoot(filter, source);
   Recorder *r = rec = [Recorder new];
   r.onStart = ^{ push(REKR_STARTED); };
   r.onEnd = ^(BOOL ok) { push(ok ? REKR_FINISHED : REKR_FAILED); };
@@ -374,7 +413,7 @@ static void beginDisplay(CGDirectDisplayID display, CGRect source) {
       SCDisplay *d = nil;
       for (SCDisplay *x in content.displays) if (x.displayID == display) d = x;
       if (!d) return push(CGPreflightScreenCaptureAccess() ? REKR_FAILED : REKR_DENIED);
-      NSMutableArray *own = [NSMutableArray new]; // keep the pill out of the video
+      NSMutableArray *own = [NSMutableArray new]; // keep the pill out of the picture
       for (SCRunningApplication *a in content.applications)
         if (a.processID == getpid()) [own addObject:a];
       begin([[SCContentFilter alloc] initWithDisplay:d excludingApplications:own exceptingWindows:@[]], source);
@@ -575,7 +614,7 @@ static void chooseWindow(void) {
 - (void)quit { push(REKR_QUIT); }
 - (void)folder {
   uint8_t p[1024];
-  uint64_t n = rekr_new_path(p, sizeof p);
+  uint64_t n = rekr_new_path(0, 0, p, sizeof p);
   if (n) [NSWorkspace.sharedWorkspace openURL:[NSURL fileURLWithPath:str(p, n).stringByDeletingLastPathComponent]];
 }
 - (void)icon:(NSStatusBarButton *)b {
@@ -583,7 +622,7 @@ static void chooseWindow(void) {
   if (e.type != NSEventTypeRightMouseUp && !(e.modifierFlags & NSEventModifierFlagControl)) return push(REKR_ICON);
   NSMenu *m = [NSMenu new];
   [[m addItemWithTitle:@"Open Recordings Folder" action:@selector(folder) keyEquivalent:@""] setTarget:self];
-  NSMenuItem *c = [m addItemWithTitle:@"Plays Everywhere (H.264, Bigger Files)" action:@selector(codec) keyEquivalent:@""];
+  NSMenuItem *c = [m addItemWithTitle:@"Plays Everywhere (H.264 and PNG, Bigger Files)" action:@selector(codec) keyEquivalent:@""];
   c.target = self;
   c.state = [NSUserDefaults.standardUserDefaults integerForKey:@"h264"] ? NSControlStateValueOn : NSControlStateValueOff;
   [m addItem:NSMenuItem.separatorItem];
@@ -673,22 +712,30 @@ void rekr_set_pref(const uint8_t *key, size_t n, uint32_t value) {
   [NSUserDefaults.standardUserDefaults setInteger:value forKey:str(key, n)];
 }
 
-void rekr_show_ready(uint32_t mode, uint32_t mic) {
+static NSView *divider(void) {
+  NSView *line = gap(1);
+  line.wantsLayer = YES;
+  line.layer.backgroundColor = rgb(0x4a5154).CGColor;
+  [line.heightAnchor constraintEqualToConstant:24].active = YES;
+  return line;
+}
+
+void rekr_show_ready(uint32_t image, uint32_t mode, uint32_t mic) {
   micIsOn = mic != 0;
   PillButton *mics = button(micTitle(mic), mic ? @"mic" : @"mic.slash", 0, NSColor.clearColor, NSColor.whiteColor);
   mics.action = @selector(mics:);
   mics.toolTip = @"Choose a microphone";
   NSColor *on = rgb(0x4a5154), *off = NSColor.clearColor, *fg = NSColor.whiteColor;
-  NSView *line = gap(1);
-  line.wantsLayer = YES;
-  line.layer.backgroundColor = on.CGColor;
-  [line.heightAnchor constraintEqualToConstant:24].active = YES;
-  show(@[
+  NSMutableArray *v = [@[
+    button(@"Video", @"video", REKR_VIDEO, image ? off : on, fg),
+    button(@"Image", @"camera", REKR_IMAGE, image ? on : off, fg), divider(),
     button(@"Screen", @"display", REKR_SCREEN, mode == 0 ? on : off, fg),
     button(@"Window", @"macwindow", REKR_WINDOW, mode == 1 ? on : off, fg),
-    button(@"Area", @"viewfinder", REKR_AREA, mode == 2 ? on : off, fg), line,
-    mics, button(@"Record", nil, REKR_TOGGLE, rgb(0xd92d20), fg), closeButton()
-  ]);
+    button(@"Area", @"viewfinder", REKR_AREA, mode == 2 ? on : off, fg), divider()
+  ] mutableCopy];
+  if (!image) [v addObject:mics];
+  [v addObjectsFromArray:@[ button(image ? @"Capture" : @"Record", nil, REKR_TOGGLE, rgb(0xd92d20), fg), closeButton() ]];
+  show(v);
 }
 
 void rekr_show_recording(const uint8_t *time, size_t n) {
@@ -707,7 +754,7 @@ void rekr_show_recording(const uint8_t *time, size_t n) {
   timeLabel = t;
 }
 
-void rekr_show_copied(const uint8_t *detail, size_t n) {
+void rekr_show_copied(uint32_t image, const uint8_t *detail, size_t n) {
   NSImageView *img = [NSImageView imageViewWithImage:rec.thumb ?: [NSImage new]];
   img.wantsLayer = YES;
   img.layer.cornerRadius = 6;
@@ -722,10 +769,10 @@ void rekr_show_copied(const uint8_t *detail, size_t n) {
   text.alignment = NSLayoutAttributeLeading;
   text.spacing = 1;
   PillButton *del = button(@"", @"trash", REKR_DELETE, NSColor.clearColor, rgb(0xffb3ab));
-  del.toolTip = @"Delete recording";
-  del.accessibilityLabel = @"Delete recording";
+  del.toolTip = image ? @"Delete screenshot" : @"Delete recording";
+  del.accessibilityLabel = del.toolTip;
   show(@[ gap(2), img, gap(2), text, gap(4),
-          button(@"Record again", nil, REKR_AGAIN, rgb(0x3a4043), NSColor.whiteColor), del ]);
+          button(image ? @"Capture again" : @"Record again", nil, REKR_AGAIN, rgb(0x3a4043), NSColor.whiteColor), del ]);
   expiry = [NSTimer scheduledTimerWithTimeInterval:12 target:ctl selector:@selector(expire) userInfo:nil repeats:NO];
 }
 
@@ -758,8 +805,9 @@ void rekr_choose(uint32_t mode) {
 }
 uint32_t rekr_visible(void) { return pill.isVisible; }
 
-void rekr_start(uint32_t mode, uint32_t mic, uint32_t h264, const uint8_t *path, size_t n) {
+void rekr_start(uint32_t image, uint32_t mode, uint32_t mic, uint32_t h264, const uint8_t *path, size_t n) {
   pending = [NSURL fileURLWithPath:str(path, n)];
+  pendingImage = image != 0;
   pendingMic = mic != 0;
   pendingH264 = h264 != 0;
   if (mode != 1 && !CGPreflightScreenCaptureAccess()) {
@@ -776,6 +824,7 @@ void rekr_start(uint32_t mode, uint32_t mic, uint32_t h264, const uint8_t *path,
     if (mode == 1) chooseWindow();
     else if (!areas) chooseArea();
   };
+  if (image) return go(); // no sound, so no microphone question
   if (!mic || [AVCaptureDevice authorizationStatusForMediaType:AVMediaTypeAudio] != AVAuthorizationStatusNotDetermined) {
     if (mic) pendingMic = [AVCaptureDevice authorizationStatusForMediaType:AVMediaTypeAudio] == AVAuthorizationStatusAuthorized;
     return go();
@@ -825,7 +874,7 @@ uint64_t rekr_file_size(const uint8_t *path, size_t n) {
   return [NSFileManager.defaultManager attributesOfItemAtPath:str(path, n) error:nil].fileSize;
 }
 
-uint64_t rekr_new_path(uint8_t *out, size_t cap) {
+uint64_t rekr_new_path(uint32_t image, uint32_t h264, uint8_t *out, size_t cap) {
   NSURL *movies = [NSFileManager.defaultManager URLsForDirectory:NSMoviesDirectory inDomains:NSUserDomainMask].firstObject;
   // In the sandbox this is a link inside the container; other apps need the real path.
   movies = movies.URLByResolvingSymlinksInPath;
@@ -834,9 +883,10 @@ uint64_t rekr_new_path(uint8_t *out, size_t cap) {
   NSDateFormatter *f = [NSDateFormatter new];
   f.locale = [NSLocale localeWithLocaleIdentifier:@"en_US_POSIX"];
   f.dateFormat = @"yyyy-MM-dd 'at' HH.mm.ss";
-  NSString *base = [NSString stringWithFormat:@"%@/Recording %@", dir, [f stringFromDate:NSDate.date]];
-  NSString *p = [base stringByAppendingString:@".mp4"];
-  for (int i = 2; [NSFileManager.defaultManager fileExistsAtPath:p]; i++) p = [NSString stringWithFormat:@"%@ %d.mp4", base, i];
+  NSString *base = [NSString stringWithFormat:@"%@/%@ %@", dir, image ? @"Screenshot" : @"Recording", [f stringFromDate:NSDate.date]];
+  NSString *ext = !image ? @"mp4" : h264 ? @"png" : @"heic";
+  NSString *p = [base stringByAppendingPathExtension:ext];
+  for (int i = 2; [NSFileManager.defaultManager fileExistsAtPath:p]; i++) p = [NSString stringWithFormat:@"%@ %d.%@", base, i, ext];
   const char *u = p.UTF8String;
   size_t n = strlen(u);
   if (n > cap) return 0;

@@ -2,7 +2,7 @@
 
 Record. Paste. Done.
 
-A tiny screen recorder for macOS by [VeronaLabs](https://veronalabs.com).
+A tiny screen recorder and screenshot tool for macOS by [VeronaLabs](https://veronalabs.com).
 
 ## Download the preview
 
@@ -20,13 +20,15 @@ We wanted to press Record, press Stop and paste. So we built that and left out t
 
 ## Use it
 
-1. Pick Screen, Window or Area, then press **Record** (or ⌥⌘R anywhere).
+1. Pick Video or Image, then Screen, Window or Area, and press **Record** (or ⌥⌘R anywhere).
 2. Press **Stop** (or ⌥⌘R again).
 3. Press ⌘V in Slack, Mail, Finder or wherever the video goes.
 
-Didn't like it? The bin button deletes the recording. Otherwise it stays in `Movies/Rekr`.
+For an image the button says **Capture**. There is nothing to stop: the screenshot is copied right away.
 
-Click the menu bar icon to show or hide Rekr. Right-click it for the recordings folder, H.264 and Quit.
+Didn't like it? The bin button deletes the recording or screenshot. Otherwise it stays in `Movies/Rekr`.
+
+Click the menu bar icon to show or hide Rekr. Right-click it for the recordings folder, Plays Everywhere and Quit.
 
 ## How fast
 
@@ -44,7 +46,9 @@ Measured on an M2 Pro (macOS 27), recording a full 3024×1964 window of scrollin
 
 macOS does some of the capture work in its own processes, which these CPU figures leave out. Run it yourself with `app/build/Rekr.app/Contents/MacOS/rekr --bench` (add `h264` for the other column). It records only its own test window.
 
-HEVC files are smaller but may not play in some older apps and browsers. Switch on H.264 in the menu when you need a file that plays everywhere.
+HEVC files are smaller but may not play in some older apps and browsers. Switch on Plays Everywhere in the menu when you need H.264, which plays everywhere.
+
+Screenshots follow the same idea. They are saved as HEIC, which is usually much smaller than PNG but may not open in some browsers and Windows apps. With Plays Everywhere on they are saved as PNG.
 
 ## Build
 

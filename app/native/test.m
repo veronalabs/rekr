@@ -59,13 +59,38 @@ static void record(const char *what, CGRect source, NSString *dir) {
   CHECK([REKR_PASTEBOARD readObjectsForClasses:@[ NSURL.class ] options:nil].count == 0);
 }
 
+static void shot(const char *what, CGRect source, BOOL png, NSString *dir) {
+  NSString *p = [dir stringByAppendingPathComponent:[NSString stringWithFormat:@"%s.%s", what, png ? "png" : "heic"]];
+  [NSFileManager.defaultManager removeItemAtPath:p error:nil];
+  pending = [NSURL fileURLWithPath:p];
+  pendingImage = YES;
+  pendingH264 = png;
+  beginDisplay(displayOf(NSScreen.mainScreen), source);
+  CHECK(rekr_next_event() == REKR_FINISHED); // no REKR_STARTED: there is nothing to stop
+  pendingImage = NO;
+  CGImageSourceRef s = CGImageSourceCreateWithURL((__bridge CFURLRef)pending, NULL);
+  NSDictionary *i = s ? CFBridgingRelease(CGImageSourceCopyPropertiesAtIndex(s, 0, NULL)) : nil;
+  NSString *type = s ? (__bridge NSString *)CGImageSourceGetType(s) : nil;
+  double w = [i[(id)kCGImagePropertyPixelWidth] doubleValue], h = [i[(id)kCGImagePropertyPixelHeight] doubleValue];
+  printf("     %s %.0fx%.0f %s %llu bytes\n", what, w, h, type.UTF8String, rekr_file_size(S(p.UTF8String)));
+  double k = NSScreen.mainScreen.backingScaleFactor;
+  CGSize want = CGRectIsEmpty(source) ? NSScreen.mainScreen.frame.size : source.size;
+  CHECK([type isEqual:png ? @"public.png" : @"public.heic"]);
+  CHECK(w == want.width * k && h == want.height * k);
+  CHECK(fabs([i[(id)kCGImagePropertyDPIWidth] doubleValue] - 72 * k) < 1);
+  CHECK(rec.thumb != nil);
+  CHECK(rekr_copy(S(p.UTF8String)));
+  CHECK(rekr_delete(S(p.UTF8String)));
+  if (s) CFRelease(s);
+}
+
 int main(int argc, char **argv) {
   @autoreleasepool {
     NSString *dir = argc > 1 ? @(argv[1]) : NSTemporaryDirectory();
     rekr_init();
     // Run from an app bundle and quit it from outside: a new copy must start.
     if (argc > 1 && !strcmp(argv[1], "--await")) return awaitingPermission = YES, spin(20), 0;
-    rekr_show_ready(0, 1);
+    rekr_show_ready(0, 0, 1);
     snap(dir, @"ready.png");
     CHECK(click(@"Window") == REKR_WINDOW);
     CHECK(click(@"Close") == REKR_CLOSE);
@@ -76,7 +101,13 @@ int main(int argc, char **argv) {
     [ctl pickMic:m.itemArray.lastObject];
     CHECK(rekr_next_event() == REKR_MIC_ON);
     CHECK([chosenMic().localizedName isEqual:m.itemArray.lastObject.title]);
-    rekr_show_ready(2, 1);
+    CHECK(click(@"Image") == REKR_IMAGE);
+    rekr_show_ready(1, 2, 1);
+    snap(dir, @"ready-image.png");
+    CHECK(click(@"Choose a microphone") == 0 && click(@"Record") == 0); // neither belongs to an image
+    CHECK(click(@"Capture") == REKR_TOGGLE);
+    CHECK(click(@"Video") == REKR_VIDEO);
+    rekr_show_ready(0, 2, 1);
     snap(dir, @"ready-mic.png");
     CHECK(click(@"Record") == REKR_TOGGLE);
     rekr_show_recording(S("0:12"));
@@ -86,6 +117,9 @@ int main(int argc, char **argv) {
     if (!getenv("NO_RECORD") && CGPreflightScreenCaptureAccess()) {
       record("screen", CGRectZero, dir);
       record("area", CGRectMake(100, 100, 400, 300), dir);
+      shot("image", CGRectZero, NO, dir);
+      shot("image-area", CGRectMake(100, 100, 401, 301), NO, dir);
+      shot("image-area", CGRectMake(100, 100, 401, 301), YES, dir);
       // The Area button: drag on the overlay, then Record.
       rekr_choose(2);
       spin(.3);
@@ -103,7 +137,7 @@ int main(int argc, char **argv) {
       CHECK(queue.count == 0 && !areaLive); // waits for Record
       NSString *p = [dir stringByAppendingPathComponent:@"picked.mp4"];
       [NSFileManager.defaultManager removeItemAtPath:p error:nil];
-      rekr_start(2, 0, 0, S(p.UTF8String));
+      rekr_start(0, 2, 0, 0, S(p.UTF8String));
       CHECK(rekr_next_event() == REKR_STARTED);
       CHECK(areaLive && areas.firstObject.ignoresMouseEvents);
       spin(.5);
@@ -122,14 +156,21 @@ int main(int argc, char **argv) {
       [queue removeAllObjects];
     } else printf("skip recording\n");
     rec.thumb = nil; // keep the real screen out of the saved picture
-    rekr_show_copied(S("⌘V to paste, 8.4 MB"));
+    rekr_show_copied(1, S("⌘V to paste, 517 KB"));
+    snap(dir, @"copied-image.png");
+    CHECK(click(@"Capture again") == REKR_AGAIN);
+    CHECK(click(@"Delete screenshot") == REKR_DELETE);
+    rekr_show_copied(0, S("⌘V to paste, 8.4 MB"));
     snap(dir, @"copied.png");
     CHECK(click(@"Record again") == REKR_AGAIN);
     CHECK(click(@"Delete recording") == REKR_DELETE);
     rekr_show_message(S("Allow Rekr to record the screen, then reopen it"), 1);
     snap(dir, @"denied.png");
     uint8_t path[1024];
-    NSString *made = str(path, rekr_new_path(path, sizeof path));
+    NSString *made = str(path, rekr_new_path(0, 0, path, sizeof path));
+    CHECK([made hasSuffix:@".mp4"]);
+    CHECK([str(path, rekr_new_path(1, 0, path, sizeof path)) hasSuffix:@".heic"]);
+    CHECK([str(path, rekr_new_path(1, 1, path, sizeof path)) hasSuffix:@".png"]);
     printf("     recordings go to %s\n", made.stringByDeletingLastPathComponent.stringByAbbreviatingWithTildeInPath.UTF8String);
     CHECK([made containsString:@"/Movies/Rekr/"] && ![made containsString:@"/Containers/"]);
     CHECK([@"x" writeToFile:made atomically:NO encoding:NSUTF8StringEncoding error:nil]);
