@@ -6,7 +6,7 @@ A tiny screen recorder for macOS by [VeronaLabs](https://veronalabs.com).
 
 ## Download the preview
 
-[Download Rekr.dmg for Apple silicon](https://github.com/veronalabs/rekr/releases/download/v0.1.0-preview.1/Rekr.dmg) · macOS 15 or later · [Release notes and checksum](https://github.com/veronalabs/rekr/releases/tag/v0.1.0-preview.1)
+[Download Rekr.dmg for Apple silicon](https://github.com/veronalabs/rekr/releases/download/v0.1.0-preview.2/Rekr.dmg) · macOS 15 or later · [Release notes and checksum](https://github.com/veronalabs/rekr/releases/tag/v0.1.0-preview.2)
 
 This test build is ad hoc signed and has not been notarized by Apple. macOS may block it on first launch. See [Apple’s guidance](https://support.apple.com/en-us/102445) or build from source below.
 
@@ -59,7 +59,7 @@ open build/Rekr.app
 
 ## GitHub Actions
 
-Pull requests and main builds run the tests and package an ad hoc signed DMG for Apple silicon. The workflow mounts the image to verify the app, architecture and Applications shortcut. Preview tags such as `v0.1.0-preview.2` also publish Rekr.dmg and its SHA-256 checksum as a prerelease. Update the download links in this file and docs/index.html once the new release is verified.
+Pull requests and main builds run the tests and package an ad hoc signed DMG for Apple silicon. The workflow mounts the image to verify the app, architecture and Applications shortcut. Preview tags such as `v0.1.0-preview.3` also publish Rekr.dmg and its SHA-256 checksum as a prerelease. Update the download links in this file and docs/index.html once the new release is verified.
 
 Run `SIGN_ID=- ./build.sh` and then `./package-dmg.sh` to create build/Rekr.dmg locally.
 
