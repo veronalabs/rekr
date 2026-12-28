@@ -5,7 +5,7 @@ nav,footer,.hero,.flow,.wrap{width:min(1100px,91%);margin:auto}
 nav,footer,.brand,.download,.bar,.flow,.panel>div,.switch,.metrics{display:flex;align-items:center}
 nav,footer{gap:30px;font-size:14px;padding:12px 0}
 nav a,footer a,.download{text-decoration:none}
-.brand{font-size:23px;font-weight:650;letter-spacing:-1px;gap:6px;margin-right:auto}
+.brand{font-size:23px;font-weight:650;letter-spacing:-1px;gap:9px;margin-right:auto}
 header{border-bottom:1px solid #eee}
 .hero{text-align:center;padding-top:clamp(54px,8vh,105px)}
 h1,h2,h3,p{margin:0}
@@ -53,11 +53,14 @@ thead{font-size:14px;color:#717176}tbody tr:first-child{background:#fff3f1;color
 th a{text-decoration-color:#c5c6ca}
 #install,footer{border-top:1px solid #ddd}footer{padding:32px 0}footer a:first-child{margin-right:auto}
 @media(max-width:720px){
-nav,footer{gap:14px;font-size:12px}.brand{font-size:19px;gap:1px}.brand img{width:34px;height:34px}nav a:last-child{display:none}
+nav,footer{gap:14px;font-size:12px}.brand{font-size:19px;gap:1px}.brand img{width:30px;height:30px}nav a:last-child{display:none}
 .wide{display:none}.stage{border-radius:18px;margin-top:36px;height:290px}.bar{font-size:10px;padding:4px 10px}
 .panel{font-size:min(2.94vw,14px)}.panel button{padding:.75em .45em;min-width:4.7em}#record{margin:0 .2em;padding:.8em}.sample{font-size:11px}
 .flow{display:grid;gap:23px;padding:34px 0 64px}.wrap{padding:64px 0}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:24px 12px;font-size:14px}td,th{padding:14px 6px;font-size:15px}th{width:35%}small{font-size:13px}
 }
 
-.idle{border-top:1px solid #ddd}.idle tbody tr:first-child{color:inherit;background:none}.idle th{width:auto}.idle th small{margin:0;font-weight:400}.idle td,.idle th:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
+.idle{border-top:1px solid #ddd}.idle .ours td{color:#982219;font-weight:600}.idle th{width:auto}.idle th small{margin:0;font-weight:400}.idle td,.idle th:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
 @media(max-width:600px){.idle td,.idle th,.idle th small{font-size:12px;padding:12px 3px}.idle th small{padding:0}.idle td{white-space:nowrap}}
+
+.maker{display:flex;align-items:center;min-height:44px;min-width:44px;opacity:.5}
+.maker:hover,.maker:focus-visible{opacity:1}
