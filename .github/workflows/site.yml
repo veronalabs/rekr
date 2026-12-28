@@ -63,6 +63,14 @@ jobs:
                 }
                 assert.match(await page.locator('.metrics').innerText(),/17.3 MB/);
                 assert.equal(await page.locator('#ready').isVisible(),true);
+                await page.click('[data-kind=image]');
+                assert.equal(await page.locator('#mic').isVisible(),false);
+                assert.equal(await page.locator('#record').innerText(),'Capture');
+                await page.click('#record');
+                assert.equal(await page.locator('#done').isVisible(),true);
+                await page.click('#again');
+                await page.click('[data-kind=video]');
+                assert.equal(await page.locator('#mic').isVisible(),true);
                 const release = require('./site/release.json');
                 assert.deepEqual(await page.locator('.download').evaluateAll(nodes=>nodes.map(a=>a.href)),[release.download,release.download]);
               }

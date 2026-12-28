@@ -64,3 +64,14 @@ nav,footer{gap:14px;font-size:12px}.brand{font-size:19px;gap:1px}.brand img{widt
 
 .maker{display:flex;align-items:center;min-height:44px;min-width:44px;opacity:.5}
 .maker:hover,.maker:focus-visible{opacity:1}
+
+.kinds{display:flex;gap:.2em;border-right:1px solid #ffffff36;padding-right:.5em;margin-right:.2em}
+.kinds button[data-kind]{width:2.9em;height:2.9em;min-width:0;place-items:center;padding:0;border-radius:50%}
+@media(max-width:600px){
+  #ready{display:grid;grid-template-columns:repeat(3,auto);justify-items:center;gap:.5em}
+  .kinds{grid-column:1/-1;border:0;padding:0;margin:0}
+  .panel{font-size:14px}
+  #mic{grid-column:1/2}
+  #record{grid-column:2/4}
+  #mic[hidden]+#record{grid-column:1/-1}
+}

@@ -1,5 +1,6 @@
 ---
 import release from '../../release.json';
+const legacy = ['v0.1.0-preview.1', 'v0.1.0-preview.2'].includes(release.tag);
 import Download from '../components/Download.astro';
 ---
 <!doctype html>
@@ -8,7 +9,7 @@ import Download from '../components/Download.astro';
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Rekr — Record. Paste. Done.</title>
-<meta name="description" content="A free menu bar screen recorder for Apple silicon. Record a screen, window or area, then paste the MP4 straight into a chat.">
+<meta name="description" content="A free Mac menu bar app for screen recordings and screenshots. Record a screen, window or area, then paste the MP4 straight into a chat.">
 <link rel="canonical" href={Astro.site} />
 <link rel="icon" href="icon.svg">
 <link rel="stylesheet" href="style.css">
@@ -20,14 +21,18 @@ import Download from '../components/Download.astro';
 <main>
 <section class="hero">
 <h1>Record. Paste. Done<span>.</span></h1>
-<p>Record your Mac screen. Press Stop. Paste the video<br class="wide"> right into your conversation.</p>
+<p>Record a video or take a screenshot.<br>Paste it straight into your conversation.</p>
 <Download />
-<small><a href={release.url}>{release.tag}</a> · {Math.round(release.bytes / 1000)} KB · Not notarized · Apple silicon · macOS 15+ · <a href="#install">How to install</a></small>
+<small><a href={release.url}>{release.tag}</a> · {Math.round(release.bytes / 1000)} KB · Not notarized · {legacy ? "Apple silicon" : "Apple silicon + Intel (experimental)"} · macOS 15+ · <a href="#install">How to install</a></small>
 <div class="stage">
 <div class="bar"><img src="icon.svg" alt="" width="24" height="24">Rekr <span>File　 Edit　 View</span><i></i> Mon 9:41 AM</div>
 <div class="frame"></div>
 <div class="panel" role="group" aria-label="Interactive preview of Rekr">
 <div id="ready">
+<div class="kinds" role="group" aria-label="Capture type">
+<button data-kind="video" aria-pressed="true" aria-label="Video" title="Video"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="5" width="14" height="14" rx="3"/><path d="M16 10l6-4v12l-6-4Z"/></svg></button>
+<button data-kind="image" aria-pressed="false" aria-label="Image" title="Image"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h4l2-3h4l2 3h4q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V8q0-2 2-2Z"/><circle cx="12" cy="13" r="4"/></svg></button>
+</div>
 <button data-mode="screen" aria-pressed="true"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4M7 21h10"/></svg>Screen</button>
 <button data-mode="window" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M2 9h20M6 6.5h.2M9 6.5h.2"/></svg>Window</button>
 <button data-mode="area" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9V5q0-2 2-2h4m6 0h4q2 0 2 2v4m0 6v4q0 2-2 2h-4m-6 0H5q-2 0-2-2v-4"/></svg>Area</button>
@@ -42,7 +47,7 @@ import Download from '../components/Download.astro';
 <section class="flow">
 <article><h3>Choose your frame.</h3>Show the full screen, a single window or just the part you select.</article>
 <article><h3>Talk it through.</h3>Turn on your mic for a walkthrough. Press ⌥⌘R to start or stop.</article>
-<article><h3>Paste the file.</h3>Use ⌘V in a chat that accepts files. Your MP4 stays in Movies/Rekr.</article>
+<article><h3>Paste the file.</h3>Use ⌘V in a chat that accepts files. Videos and screenshots stay in Movies/Rekr.</article>
 </section>
 <section class="dark" id="speed"><div class="wrap">
 <div class="eyebrow">Performance</div><h2>Ready when you<br>hit Stop.</h2>
@@ -54,7 +59,7 @@ import Download from '../components/Download.astro';
 <section class="wrap" id="compare"><div class="eyebrow">Compare</div><h2>What happens<br>after you record?</h2>
 <p>Pick the workflow you need. Each app links to its own feature guide.</p>
 <table><thead><tr><th>Mac recorder</th><th>Typical workflow</th></tr></thead><tbody>
-<tr><th>Rekr</th><td>Paste the local MP4 immediately after stopping.</td></tr>
+<tr><th>Rekr</th><td>Paste a screenshot or a finished MP4 straight from your Mac.</td></tr>
 <tr><th><a href="https://support.apple.com/guide/quicktime-player/qtp97b08e666/mac">QuickTime</a></th><td>Use the built-in Screenshot controls and open the recording.</td></tr>
 <tr><th><a href="https://screen.studio/create/mac-screen-recorder">Screen Studio</a></th><td>Polish product demos with automatic zooms and smooth motion.</td></tr>
 <tr><th><a href="https://www.loom.com/products/mac-screen-recorder">Loom</a></th><td>Share a hosted video with a link.</td></tr>
@@ -72,7 +77,7 @@ import Download from '../components/Download.astro';
 <h2>While you wait<br>to record.</h2>
 <p>Rekr used about 54 MB of memory while idle. We tested it separately on a virtual Mac, so the figures below aren’t a head-to-head ranking.</p>
 <table><thead><tr><th>App</th><th>Installed</th><th>Idle RAM</th><th>Idle CPU</th></tr></thead><tbody>
-<tr class="ours"><th scope="row">Rekr <small>Preview 2 size · separate idle test</small></th><td>0.39 MB</td><td>53.61 MB</td><td>&lt;0.01%</td></tr>
+<tr class="ours"><th scope="row">Rekr <small>Preview 2 · separate idle test</small></th><td>0.39 MB</td><td>53.61 MB</td><td>&lt;0.01%</td></tr>
 <tr><th>Screen Records <small>0.1.5</small></th><td>10.9 MB</td><td>114.8 MB</td><td>0.4%</td></tr>
 <tr><th>QuickTime Player <small>10.5</small></th><td>6.6 MB</td><td>140.8 MB</td><td>0.0%</td></tr>
 <tr><th>OBS <small>32.2.2</small></th><td>453.5 MB</td><td>155.1 MB</td><td>9.4%</td></tr>

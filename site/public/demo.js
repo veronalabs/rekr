@@ -6,6 +6,14 @@ modes.forEach(button => button.onclick = () => {
   find('.stage').dataset.mode = button.dataset.mode;
 });
 const mic = find('#mic');
+const kinds = document.querySelectorAll('[data-kind]');
+let image = false;
+kinds.forEach(button => button.onclick = () => {
+  pressed(kinds, button);
+  image = button.dataset.kind === 'image';
+  mic.hidden = image;
+  find('#record').textContent = image ? 'Capture' : '●  Record';
+});
 mic.onclick = () => {
   const on = mic.getAttribute('aria-pressed') === 'false';
   mic.setAttribute('aria-pressed', on);
@@ -17,6 +25,7 @@ function show(id, focus) {
   find(focus).focus({preventScroll: true});
 }
 find('#record').onclick = () => {
+  if (image) return show('done', '#again');
   show('running', '#stop');
   const start = Date.now();
   find('time').textContent = '0:00';
