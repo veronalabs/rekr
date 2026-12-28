@@ -2,8 +2,8 @@ name: Build Rekr
 on:
   push:
     branches: [main]
-    paths-ignore: ['docs/**', 'README.md', '.github/workflows/repackage.yml', '.github/workflows/site.yml']
-    tags: ['v*-preview.*']
+    paths: ['app/**', '.github/workflows/mac.yml']
+    tags: ['v[0-9]*']
   pull_request:
   workflow_dispatch:
 concurrency:
@@ -13,6 +13,9 @@ permissions:
   contents: read
 jobs:
   mac:
+    defaults:
+      run:
+        working-directory: app
     runs-on: macos-latest
     timeout-minutes: 15
     steps:
@@ -49,8 +52,8 @@ jobs:
         with:
           name: Rekr-arm64
           path: |
-            build/Rekr.dmg
-            build/Rekr.dmg.sha256
+            app/build/Rekr.dmg
+            app/build/Rekr.dmg.sha256
           if-no-files-found: error
   publish:
     needs: mac
@@ -63,8 +66,17 @@ jobs:
         with:
           name: Rekr-arm64
           path: build
-      - name: Publish preview
+      - name: Publish DMG and checksum
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create --repo "$GITHUB_REPOSITORY" "$GITHUB_REF_NAME" build/Rekr.dmg build/Rekr.dmg.sha256 --verify-tag --prerelease --title "Rekr $GITHUB_REF_NAME" --notes "Apple silicon, macOS 15+. Open the DMG and drag Rekr into Applications. This preview is ad hoc signed and not notarized. macOS may block it on first launch."
+          cd build
+          shasum -c -a 256 Rekr.dmg.sha256
+          url="https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/Rekr.dmg"
+          flags=()
+          [[ "$GITHUB_REF_NAME" != *-* ]] || flags+=(--prerelease)
+          gh release create "$GITHUB_REF_NAME" Rekr.dmg Rekr.dmg.sha256 \
+            --repo "$GITHUB_REPOSITORY" --verify-tag "${flags[@]}" --title "Rekr $GITHUB_REF_NAME" \
+            --notes "[Download Rekr.dmg]($url) · Apple silicon · macOS 15+
+
+          Open the disk image and drag Rekr into Applications. This build is ad hoc signed and not notarized. macOS may block it on first launch."

@@ -1,15 +1,38 @@
-name: Test landing page
-on: [push, pull_request, workflow_dispatch]
+name: Build and deploy Astro
+on:
+  push:
+    branches: [main]
+  pull_request:
+  release:
+    types: [published, edited]
+  # Releases created with GITHUB_TOKEN don't trigger release events.
+  workflow_run:
+    workflows: [Build Rekr]
+    types: [completed]
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
   browser:
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && startsWith(github.event.workflow_run.head_branch, 'v'))
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v7
         with:
+          ref: ${{ github.event_name == 'pull_request' && github.sha || 'main' }}
           persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - run: npm ci
+        working-directory: site
+      - run: npm run build
+        working-directory: site
+        env:
+          GH_TOKEN: ${{ github.token }}
       - run: npm install --no-save playwright@1.60.0
       - run: npx playwright install --with-deps chromium
       - name: Check desktop and mobile
@@ -22,7 +45,7 @@ jobs:
             try {
               for (const width of [1440,390]) {
                 const page = await browser.newPage({viewport:{width,height:900}});
-                await page.goto(new URL('file://' + process.cwd() + '/docs/index.html').href);
+                await page.goto(new URL('file://' + process.cwd() + '/site/dist/index.html').href);
                 await page.screenshot({path:'page-'+width+'.png',fullPage:true});
                 assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
                 for(const selector of ['[data-mode=area]','#mic','#record','#stop','#again','.switch button:last-child']) {
@@ -30,7 +53,8 @@ jobs:
                 }
                 assert.match(await page.locator('.metrics').innerText(),/17.3 MB/);
                 assert.equal(await page.locator('#ready').isVisible(),true);
-                assert.match(await page.locator('.download').first().getAttribute('href'),/Rekr\.dmg$/);
+                const release = require('./site/release.json');
+                assert.deepEqual(await page.locator('.download').evaluateAll(nodes=>nodes.map(a=>a.href)),[release.download,release.download]);
               }
             } finally { await browser.close(); }
           })();
@@ -40,3 +64,22 @@ jobs:
         with:
           name: landing-page
           path: page-*.png
+
+      - uses: actions/upload-pages-artifact@v5
+        if: github.event_name != 'pull_request'
+        with:
+          path: site/dist
+  deploy:
+    needs: browser
+    if: github.event_name != 'pull_request'
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    concurrency: pages
+    runs-on: ubuntu-latest
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5

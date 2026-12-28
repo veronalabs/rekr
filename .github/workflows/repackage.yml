@@ -4,6 +4,9 @@ permissions:
   contents: read
 jobs:
   package:
+    defaults:
+      run:
+        working-directory: app
     runs-on: macos-15-intel
     timeout-minutes: 10
     steps:
@@ -26,4 +29,4 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: verified-dmg
-          path: build/Rekr.dmg
+          path: app/build/Rekr.dmg

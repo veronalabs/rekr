@@ -6,7 +6,7 @@ A tiny screen recorder for macOS by [VeronaLabs](https://veronalabs.com).
 
 ## Download the preview
 
-[Download Rekr.dmg for Apple silicon](https://github.com/veronalabs/rekr/releases/download/v0.1.0-preview.2/Rekr.dmg) · macOS 15 or later · [Release notes and checksum](https://github.com/veronalabs/rekr/releases/tag/v0.1.0-preview.2)
+[Download Rekr for Apple silicon](https://veronalabs.github.io/rekr/) · macOS 15 or later · [GitHub releases and checksums](https://github.com/veronalabs/rekr/releases)
 
 This test build is ad hoc signed and has not been notarized by Apple. macOS may block it on first launch. See [Apple’s guidance](https://support.apple.com/en-us/102445) or build from source below.
 
@@ -42,7 +42,7 @@ Measured on an M2 Pro (macOS 27), recording a full 3024×1964 window of scrollin
 | File size | 6.2 MB | 17.3 MB |
 | Peak memory | 100 MB | 100 MB |
 
-macOS does some of the capture work in its own processes, which these CPU figures leave out. Run it yourself with `build/Rekr.app/Contents/MacOS/rekr --bench` (add `h264` for the other column). It records only its own test window.
+macOS does some of the capture work in its own processes, which these CPU figures leave out. Run it yourself with `app/build/Rekr.app/Contents/MacOS/rekr --bench` (add `h264` for the other column). It records only its own test window.
 
 HEVC files are smaller but may not play in some older apps and browsers. Switch on H.264 in the menu when you need a file that plays everywhere.
 
@@ -51,6 +51,7 @@ HEVC files are smaller but may not play in some older apps and browsers. Switch 
 You need macOS 15 or later on Apple silicon, the Xcode Command Line Tools and [Blood](https://blood-lang.org) 0.0.25.
 
 ```sh
+cd app
 ./build.sh
 open build/Rekr.app
 ```
@@ -59,15 +60,20 @@ open build/Rekr.app
 
 ## GitHub Actions
 
-Pull requests and main builds run the tests and package an ad hoc signed DMG for Apple silicon. The workflow mounts the image to verify the app, architecture and Applications shortcut. Preview tags such as `v0.1.0-preview.3` also publish Rekr.dmg and its SHA-256 checksum as a prerelease. Update the download links in this file and docs/index.html once the new release is verified.
+Pull requests and main builds run the tests and package an ad hoc signed DMG for Apple silicon. The workflow mounts the image to verify the app, architecture and Applications shortcut. Preview tags such as `v0.1.0-preview.3` also publish Rekr.dmg and its SHA-256 checksum as a prerelease. Stable tags such as `v1.0.0` publish a regular release. Each successful release refreshes the Astro site with the newest published Rekr.dmg. Apple deployment is separate.
 
 Run `SIGN_ID=- ./build.sh` and then `./package-dmg.sh` to create build/Rekr.dmg locally.
+
+## Astro site
+
+From the repository root, run `cd site`, `npm ci`, then `npm run dev` with Node 24. Both dev and build fetch GitHub release metadata, including previews. To refresh after a manual asset change, run the Build and deploy Astro workflow from main.
 
 ## Direct distribution
 
 On a Mac with a Developer ID Application certificate and its private key, save a notarization profile once with `xcrun notarytool store-credentials rekr`. Use the certificate name from `security find-identity -v -p codesigning`.
 
 ```sh
+cd app
 SIGN_ID="Developer ID Application: YOUR LEGAL NAME (TEAMID)" ./release.sh
 ```
 

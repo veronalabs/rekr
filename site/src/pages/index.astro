@@ -1,3 +1,6 @@
+---
+import release from '../../release.json';
+---
 <!doctype html>
 <html lang="en">
 <head>
@@ -7,7 +10,7 @@
 <meta name="description" content="A free menu bar screen recorder for Apple silicon. Record a screen, window or area, then paste the MP4 straight into a chat.">
 <link rel="icon" href="icon.svg">
 <link rel="stylesheet" href="style.css">
-<script defer src="demo.js"></script>
+<script is:inline defer src="demo.js"></script>
 </head>
 <body>
 <header><nav><a class="brand" href="./"><img src="icon.svg" width="40" height="40" alt="">Rekr</a>
@@ -16,8 +19,8 @@
 <section class="hero">
 <h1>Record. Paste. Done<span>.</span></h1>
 <p>Record your Mac screen. Press Stop. Paste the video<br class="wide"> right into your conversation.</p>
-<a class="download" href="https://github.com/veronalabs/rekr/releases/download/v0.1.0-preview.2/Rekr.dmg"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Download for Mac</a>
-<small>Preview 2 · 194 KB · Not notarized · Apple silicon · macOS 15+ · <a href="#install">Install DMG</a></small>
+<a class="download" href={release.download}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Download for Mac</a>
+<small><a href={release.url}>{release.tag}</a> · {Math.round(release.bytes / 1000)} KB · Not notarized · Apple silicon · macOS 15+ · <a href="#install">Install DMG</a></small>
 <div class="stage">
 <div class="bar"><img src="icon.svg" alt="" width="24" height="24">Rekr <span>File　 Edit　 View</span><i></i> Mon 9:41 AM</div>
 <div class="frame"></div>
@@ -79,8 +82,8 @@
 </section>
 <section id="install" class="wrap"><div class="eyebrow">Installation</div><h2>From disk image<br>to menu bar.</h2>
 <p>Open Rekr.dmg. Drag Rekr into Applications, then launch it. Allow screen recording in System Settings → Privacy &amp; Security. Reopen Rekr if prompted.</p>
-<p>This preview is ad hoc signed. Apple hasn’t notarized it yet, so macOS may block it. <a href="https://support.apple.com/en-us/102445">Apple’s guidance ↗</a></p>
-<a class="download" href="https://github.com/veronalabs/rekr/releases/download/v0.1.0-preview.2/Rekr.dmg">Download Rekr.dmg</a>
+<p>This build is ad hoc signed. Apple hasn’t notarized it yet, so macOS may block it. <a href="https://support.apple.com/en-us/102445">Apple’s guidance ↗</a></p>
+<a class="download" href={release.download}>Download Rekr.dmg</a>
 </section></main>
 <footer><a href="https://veronalabs.com">VeronaLabs</a><a href="https://github.com/veronalabs/rekr/releases">Releases</a><a href="https://github.com/veronalabs/rekr/issues">Support ↗</a></footer>
 </body></html>

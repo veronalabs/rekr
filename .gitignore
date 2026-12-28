@@ -6,5 +6,10 @@
 *.exp
 *.o
 *.obj
-/rekr
+/app/rekr
 build/
+
+/site/node_modules/
+/site/dist/
+/site/.astro/
+/site/release.json
