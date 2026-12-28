@@ -1,0 +1,66 @@
+name: Build Rekr
+on:
+  push:
+    branches: [main]
+    tags: ['v*-preview.*']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  mac:
+    runs-on: macos-26
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Install Blood 0.0.25
+        run: |
+          curl -fsSL --retry 3 https://github.com/anomalyco/blood/releases/download/v0.0.25/blood-0.0.25-macos-arm64.tar.gz -o "$RUNNER_TEMP/blood.tar.gz"
+          cd "$RUNNER_TEMP"
+          echo 'd480f13c805a11a829297fd5dcc9cb0cef71fbcbbacae87725dd3edaabdbe566  blood.tar.gz' | shasum -a 256 -c -
+          mkdir compiler
+          tar -xzf blood.tar.gz -C compiler
+          echo "$RUNNER_TEMP/compiler" >> "$GITHUB_PATH"
+      - name: Check and test
+        run: |
+          blood check
+          blood test
+          clang -fsyntax-only -fobjc-arc native/test.m
+      - name: Build and verify disk image
+        run: |
+          SIGN_ID=- ./build.sh
+          ./package-dmg.sh
+          mkdir build/mount
+          hdiutil attach -readonly -nobrowse -mountpoint "$PWD/build/mount" build/Rekr.dmg
+          trap 'hdiutil detach "$PWD/build/mount"' EXIT
+          codesign --verify --strict build/mount/Rekr.app
+          test "$(readlink build/mount/Applications)" = /Applications
+          test "$(lipo -archs build/mount/Rekr.app/Contents/MacOS/rekr)" = arm64
+          cd build
+          shasum -a 256 Rekr.dmg > Rekr.dmg.sha256
+          cd ..
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Rekr-arm64
+          path: |
+            build/Rekr.dmg
+            build/Rekr.dmg.sha256
+          if-no-files-found: error
+  publish:
+    needs: mac
+    if: startsWith(github.ref, 'refs/tags/v') && github.event_name == 'push'
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v6
+        with:
+          name: Rekr-arm64
+          path: build
+      - name: Publish preview
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create --repo "$GITHUB_REPOSITORY" "$GITHUB_REF_NAME" build/Rekr.dmg build/Rekr.dmg.sha256 --verify-tag --prerelease --title "Rekr $GITHUB_REF_NAME" --notes "Apple silicon, macOS 15+. Open the DMG and drag Rekr into Applications. This preview is ad hoc signed and not notarized. macOS may block it on first launch."

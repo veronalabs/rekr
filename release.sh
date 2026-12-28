@@ -10,7 +10,7 @@ esac
 export SIGN_ID
 version=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' assets/Info.plist)
 app=build/Rekr.app
-zip="build/Rekr-$version-arm64.zip"
+dmg="build/Rekr-$version-arm64.dmg"
 ./build.sh
 codesign --force --timestamp --options runtime --entitlements assets/Rekr.entitlements --sign "$SIGN_ID" "$app"
 codesign --verify --strict --verbose "$app"
@@ -19,5 +19,10 @@ xcrun notarytool submit build/notary.zip --keychain-profile "${NOTARY_PROFILE:-r
 xcrun stapler staple "$app"
 xcrun stapler validate "$app"
 spctl --assess --type execute --verbose "$app"
-ditto -c -k --keepParent "$app" "$zip"
-shasum -a 256 "$zip"
+./package-dmg.sh
+mv build/Rekr.dmg "$dmg"
+codesign --timestamp --sign "$SIGN_ID" "$dmg"
+xcrun notarytool submit "$dmg" --keychain-profile "${NOTARY_PROFILE:-rekr}" --wait
+xcrun stapler staple "$dmg"
+xcrun stapler validate "$dmg"
+shasum -a 256 "$dmg"
