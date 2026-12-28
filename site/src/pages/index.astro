@@ -70,9 +70,9 @@ import Download from '../components/Download.astro';
 </section>
 <section class="wrap idle"><div class="eyebrow">Idle resource use</div>
 <h2>While you wait<br>to record.</h2>
-<p>Rekr takes up less than half a megabyte on your Mac. Installed size measures disk space. Idle RAM and CPU measure what an app uses while it waits.</p>
+<p>Rekr used about 54 MB of memory while idle. We tested it separately on a virtual Mac, so the figures below aren’t a head-to-head ranking.</p>
 <table><thead><tr><th>App</th><th>Installed</th><th>Idle RAM</th><th>Idle CPU</th></tr></thead><tbody>
-<tr class="ours"><th scope="row">Rekr <small>0.1.0 preview 2</small></th><td>0.39 MB</td><td>—</td><td>—</td></tr>
+<tr class="ours"><th scope="row">Rekr <small>Preview 2 size · separate idle test</small></th><td>0.39 MB</td><td>53.61 MB</td><td>&lt;0.01%</td></tr>
 <tr><th>Screen Records <small>0.1.5</small></th><td>10.9 MB</td><td>114.8 MB</td><td>0.4%</td></tr>
 <tr><th>QuickTime Player <small>10.5</small></th><td>6.6 MB</td><td>140.8 MB</td><td>0.0%</td></tr>
 <tr><th>OBS <small>32.2.2</small></th><td>453.5 MB</td><td>155.1 MB</td><td>9.4%</td></tr>
@@ -81,7 +81,7 @@ import Download from '../components/Download.astro';
 <tr><th>Screen Charm <small>1.11.2</small></th><td>690.2 MB</td><td>440.5 MB</td><td>46.7%</td></tr>
 <tr><th>Loom <small>0.378.0</small></th><td>863.5 MB</td><td>1129.6 MB</td><td>3.1%</td></tr>
 </tbody></table>
-<small>Rekr · We counted the files inside the <a href="https://github.com/veronalabs/rekr/releases/tag/v0.1.0-preview.2">Preview 2 app</a> (391,781 bytes). Dashes mean no verified idle measurement. The recording figures above measure a different workload.</small>
+<small>Rekr · We counted the files inside the <a href="https://github.com/veronalabs/rekr/releases/tag/v0.1.0-preview.2">Preview 2 app</a> (391,781 bytes). For the <a href="https://github.com/veronalabs/rekr/actions/runs/52308938497">idle test</a>, we measured the Rekr process alone on a virtual M1 running macOS 26.7.3. We report the median of three runs, each with 60 samples after a 30-second warmup. Memory is resident size (RSS).</small>
 <small>Other apps · <a href="https://screenrecords.app/screen-recorder-statistics/">Screen Records, September 29, 2026</a> · <a href="https://screenrecords.app/data/mac-screen-recorder-benchmarks-2026.csv">Raw CSV</a>. The publisher makes one of the tested apps. Medians of three runs on macOS 15.5, 60 samples per run after a 30-second warmup. Memory includes related processes. CPU is a percentage of one core. OBS had its preview running, QuickTime displayed its Open panel and Screen Charm had a microphone selected. These idle averages cannot be compared to Rekr’s recording peak.</small>
 </section>
 <section id="install" class="wrap"><div class="eyebrow">Installation</div><h2>From disk image<br>to menu bar.</h2>

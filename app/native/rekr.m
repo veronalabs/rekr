@@ -350,9 +350,16 @@ static void show(NSArray<NSView *> *views) {
 
 static NSImage *mark(BOOL recording) {
   NSImage *i = [NSImage imageWithSize:NSMakeSize(18, 18) flipped:NO drawingHandler:^BOOL(NSRect r) {
-    [recording ? rgb(0xff4a3d) : NSColor.blackColor setFill];
-    [[NSBezierPath bezierPathWithOvalInRect:NSMakeRect(2, 3, 9.5, 9.5)] fill];
-    [[NSBezierPath bezierPathWithRoundedRect:NSMakeRect(12.5, 3, 2.5, 13) xRadius:1.25 yRadius:1.25] fill];
+    [recording ? NSColor.labelColor : NSColor.blackColor setFill];
+    NSBezierPath *slash = [NSBezierPath bezierPath];
+    [slash moveToPoint:NSMakePoint(0.5, 3.75)];
+    [slash lineToPoint:NSMakePoint(5.5, 14.25)];
+    [slash lineToPoint:NSMakePoint(8.5, 14.25)];
+    [slash lineToPoint:NSMakePoint(3.5, 3.75)];
+    [slash closePath];
+    [slash fill];
+    if (recording) [rgb(0xff482d) setFill];
+    [[NSBezierPath bezierPathWithOvalInRect:NSMakeRect(7.5, 4.25, 9.5, 9.5)] fill];
     return YES;
   }];
   i.template = !recording;
