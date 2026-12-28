@@ -1,25 +1,72 @@
 <!doctype html>
 <html lang="en">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Rekr — Screen recorder for Mac</title>
-<meta name="description" content="Record a screen, window or area on your Mac. Stop and paste the video straight into a conversation.">
+<title>Rekr — Record. Paste. Done.</title>
+<meta name="description" content="A free menu bar screen recorder for Apple silicon. Record a screen, window or area, then paste the MP4 straight into a chat.">
 <link rel="icon" href="icon.svg">
-<style>
-*{box-sizing:border-box}body{margin:0 auto;width:min(92%,1024px);color:#17191b;background:#faf9f5;font:16px/1.5 -apple-system,BlinkMacSystemFont,Arial,sans-serif}
-header,footer,.brand{display:flex;align-items:center;justify-content:space-between}header,footer{padding:24px 0}header{border-bottom:1px solid #deded9}.brand{font-size:24px;letter-spacing:-1px;gap:6px}a{color:inherit;text-underline-offset:4px}main{text-align:center;padding:clamp(50px,9vh,110px) 0}
-h1{font-size:clamp(48px,8.5vw,99px);line-height:1.04;letter-spacing:-.075em;margin:0}em{color:#dc3627;font-style:normal}p{max-width:510px;margin:24px auto;color:#515459;font-size:clamp(18px,2.4vw,21px)}
-figure{display:flex;align-items:center;gap:1em;justify-content:center;width:fit-content;margin:40px auto;background:#191c20;color:white;padding:.75em 1em;border-radius:1.3em;box-shadow:0 12px 30px #24252930;font-size:clamp(11px,3vw,16px)}figure span{display:grid;gap:.25em}figure b{font-weight:500;border-radius:.75em;padding:.6em .8em;background:#393d43}figure strong{border-radius:2em;padding:.6em 1em;background:#d92d20}
-.cta{display:inline-block;background:#16181a;color:white;padding:15px 26px;border-radius:14px;text-decoration:none;font-weight:600}.cta:hover{background:#383c40}small{display:block;color:#575c60;margin-top:12px}aside{font-size:14px;color:#58595a;max-width:440px;margin:20px auto}footer{border-top:1px solid #deded9;font-size:14px}
-</style>
-<header><div class="brand"><img width="48" height="48" src="icon.svg" alt=""><b>Rekr</b></div><a href="https://github.com/veronalabs/rekr">GitHub ↗</a></header>
+<link rel="stylesheet" href="style.css">
+<script defer src="demo.js"></script>
+</head>
+<body>
+<header><nav><a class="brand" href="./"><img src="icon.svg" width="40" height="40" alt="">Rekr</a>
+<a href="#speed">Performance</a><a href="#compare">Compare</a><a href="https://github.com/veronalabs/rekr">GitHub ↗</a></nav></header>
 <main>
-<h1>Record. Paste. Done<em>.</em></h1>
-<p>Capture your screen, a window or just one area. Hit Stop and paste the video with ⌘V.</p>
-<figure aria-label="Rekr recording controls preview"><b>Screen</b><span>Window</span><span>Area</span><span>Mic off</span><strong>● Record</strong></figure>
-<a class="cta" href="https://github.com/veronalabs/rekr/releases/download/v0.1.0-preview.1/Rekr-0.1.0-preview.1-arm64.zip">↓ Download Mac preview</a>
-<small>0.1.0 preview 1 · macOS 15+ · Apple silicon</small>
-<aside>Apple hasn’t notarized this preview. macOS may block it on first launch. <a href="https://github.com/veronalabs/rekr#download-the-preview">Read the installation steps</a></aside>
-</main>
-<footer><a href="https://veronalabs.com">VeronaLabs</a><a href="https://github.com/veronalabs/rekr/issues">Report an issue</a></footer>
-</html>
+<section class="hero">
+<h1>Record. Paste. Done<span>.</span></h1>
+<p>Record your Mac screen. Press Stop. Paste the video<br class="wide"> right into your conversation.</p>
+<a class="download" href="https://github.com/veronalabs/rekr/releases/download/v0.1.0-preview.1/Rekr.dmg"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Download for Mac</a>
+<small>Free preview · Not notarized · Apple silicon · macOS 15+ · <a href="#install">Install DMG</a></small>
+<div class="stage">
+<div class="bar"><img src="icon.svg" alt="" width="24" height="24">Rekr <span>File　 Edit　 View</span><i></i> Mon 9:41 AM</div>
+<div class="frame"></div>
+<div class="panel" role="group" aria-label="Interactive preview of Rekr">
+<div id="ready">
+<button data-mode="screen" aria-pressed="true"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4M7 21h10"/></svg>Screen</button>
+<button data-mode="window" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M2 9h20M6 6.5h.2M9 6.5h.2"/></svg>Window</button>
+<button data-mode="area" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9V5q0-2 2-2h4m6 0h4q2 0 2 2v4m0 6v4q0 2-2 2h-4m-6 0H5q-2 0-2-2v-4"/></svg>Area</button>
+<button id="mic" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0m-7 7v4"/></svg><span>Mic off</span></button>
+<button id="record">● &nbsp;Record</button></div>
+<div id="running" hidden><b>●</b><time>0:00</time><button id="stop">■　Stop</button></div>
+<div id="done" hidden>⌘V to paste <button id="again">Try again ↻</button></div>
+</div>
+<div class="sample">Interactive demo · Your screen stays private</div>
+</div>
+</section>
+<section class="flow">
+<article><h3>Choose your frame.</h3>Show the full screen, a single window or just the part you select.</article>
+<article><h3>Talk it through.</h3>Turn on your mic for a walkthrough. Press ⌥⌘R to start or stop.</article>
+<article><h3>Paste the file.</h3>Use ⌘V in a chat that accepts files. Your MP4 stays in Movies/Rekr.</article>
+</section>
+<section class="dark" id="speed"><div class="wrap">
+<div class="eyebrow">Performance</div><h2>Ready when you<br>hit Stop.</h2>
+<p>Rekr compresses video as you record. When you stop, there’s no separate export step.</p>
+<div class="switch"><button aria-pressed="true">HEVC</button><button aria-pressed="false">H.264</button></div>
+<div class="metrics" aria-live="polite"><div><strong>20 ms</strong>To finish the file</div><div><strong>100 MB</strong>Peak app memory</div><div><strong>6%</strong>CPU · one core</div><div><strong>6.2 MB</strong>10-second file</div></div>
+<small>Both runs reported zero dropped frames. Project benchmark on an M2 Pro, macOS 27, recording a 3024 × 1964 window of scrolling code for 10 seconds at up to 60 fps. CPU and memory cover Rekr alone. System capture processes are excluded. Your results will vary. <a href="https://github.com/veronalabs/rekr#how-fast">Test method ↗</a></small>
+</div></section>
+<section class="wrap" id="compare"><div class="eyebrow">Compare</div><h2>What happens<br>after you record?</h2>
+<p>Pick the workflow you need. Each app links to its own feature guide.</p>
+<table><thead><tr><th>Mac recorder</th><th>Typical workflow</th></tr></thead><tbody>
+<tr><th>Rekr</th><td>Paste the local MP4 immediately after stopping.</td></tr>
+<tr><th><a href="https://support.apple.com/guide/quicktime-player/qtp97b08e666/mac">QuickTime</a></th><td>Use the built-in Screenshot controls and open the recording.</td></tr>
+<tr><th><a href="https://screen.studio/create/mac-screen-recorder">Screen Studio</a></th><td>Polish product demos with automatic zooms and smooth motion.</td></tr>
+<tr><th><a href="https://www.loom.com/products/mac-screen-recorder">Loom</a></th><td>Share a hosted video with a link.</td></tr>
+<tr><th><a href="https://obsproject.com/">OBS Studio</a></th><td>Mix multiple sources into scenes for recording or streaming.</td></tr>
+<tr><th><a href="https://cleanshot.com/features">CleanShot X</a></th><td>Capture screenshots and video in the same toolkit.</td></tr>
+<tr><th><a href="https://getkap.co/">Kap</a></th><td>Trim and export as GIF, WebM, MP4 or APNG.</td></tr>
+<tr><th><a href="https://www.techsmith.com/camtasia/">Camtasia</a></th><td>Edit screen, camera and audio tracks independently.</td></tr>
+<tr><th><a href="https://www.descript.com/screen-recording">Descript</a></th><td>Edit recorded narration by changing its transcript.</td></tr>
+<tr><th><a href="https://www.tella.com/features/clips">Tella</a></th><td>Rearrange several recordings into a single video.</td></tr>
+<tr><th><a href="https://screenpal.com/screen-recorder">ScreenPal</a></th><td>Record a region or full screen with narration.</td></tr>
+</tbody></table>
+<small>Only Rekr has measurements under the test conditions above. We haven’t measured these other apps on the same Mac, so we can’t rank CPU use, memory or speed.</small>
+</section>
+<section id="install" class="wrap"><div class="eyebrow">Installation</div><h2>From disk image<br>to menu bar.</h2>
+<p>Open Rekr.dmg. Drag Rekr into Applications, then launch it. Allow screen recording in System Settings → Privacy &amp; Security. Reopen Rekr if prompted.</p>
+<p>This preview is ad hoc signed. Apple hasn’t notarized it yet, so macOS may block it. <a href="https://support.apple.com/en-us/102445">Apple’s guidance ↗</a></p>
+<a class="download" href="https://github.com/veronalabs/rekr/releases/download/v0.1.0-preview.1/Rekr.dmg">Download Rekr.dmg</a>
+</section></main>
+<footer><a href="https://veronalabs.com">VeronaLabs</a><a href="https://github.com/veronalabs/rekr/releases">Releases</a><a href="https://github.com/veronalabs/rekr/issues">Support ↗</a></footer>
+</body></html>

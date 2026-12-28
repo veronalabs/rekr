@@ -1,0 +1,42 @@
+name: Test landing page
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: npm install --no-save playwright@1.60.0
+      - run: npx playwright install --with-deps chromium
+      - name: Check desktop and mobile
+        run: |
+          node <<'JS'
+          const { chromium } = require('playwright');
+          const assert = require('node:assert/strict');
+          (async () => {
+            const browser = await chromium.launch();
+            try {
+              for (const width of [1440,390]) {
+                const page = await browser.newPage({viewport:{width,height:900}});
+                await page.goto(new URL('file://' + process.cwd() + '/docs/index.html').href);
+                await page.screenshot({path:'page-'+width+'.png',fullPage:true});
+                assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
+                for(const selector of ['[data-mode=area]','#mic','#record','#stop','#again','.switch button:last-child']) {
+                  await page.click(selector,{timeout:3000});
+                }
+                assert.match(await page.locator('.metrics').innerText(),/17.3 MB/);
+                assert.equal(await page.locator('#ready').isVisible(),true);
+                assert.match(await page.locator('.download').first().getAttribute('href'),/Rekr\.dmg$/);
+              }
+            } finally { await browser.close(); }
+          })();
+          JS
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: landing-page
+          path: page-*.png

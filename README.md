@@ -6,17 +6,15 @@ A tiny screen recorder for macOS by [VeronaLabs](https://veronalabs.com).
 
 ## Download the preview
 
-[Download Rekr 0.1.0 preview for Apple silicon](https://github.com/veronalabs/rekr/releases/download/v0.1.0-preview.1/Rekr-0.1.0-preview.1-arm64.zip) · macOS 15 or later · [Release notes and checksum](https://github.com/veronalabs/rekr/releases/tag/v0.1.0-preview.1)
+[Download Rekr.dmg for Apple silicon](https://github.com/veronalabs/rekr/releases/download/v0.1.0-preview.1/Rekr.dmg) · macOS 15 or later · [Release notes and checksum](https://github.com/veronalabs/rekr/releases/tag/v0.1.0-preview.1)
 
 This test build is ad hoc signed and has not been notarized by Apple. macOS may block it on first launch. See [Apple’s guidance](https://support.apple.com/en-us/102445) or build from source below.
 
-1. Unzip the download, move Rekr to Applications, and open it.
+1. Open Rekr.dmg, drag Rekr into Applications, and open it.
 2. Look for Rekr in the menu bar. Choose Screen, Window or Area.
 3. When prompted, allow screen recording in System Settings → Privacy & Security → Screen & System Audio Recording. Reopen Rekr if prompted. Microphone access is optional.
 
 ## Why
-
-Most screen recorders are heavy. They open an editor, make you export, and spin up your fans while they convert. The Mac's own recorder is simple, but its files are often too big to send, so you convert them by hand.
 
 We wanted to press Record, press Stop and paste. So we built that and left out the rest.
 
@@ -59,6 +57,12 @@ open build/Rekr.app
 
 `main.blood` holds the app's logic and its tests (`blood test`). `native/rekr.m` is a thin Objective-C layer over Apple's screen capture, video and window APIs. `native/test.m` tests that layer.
 
+## GitHub Actions
+
+Pull requests and main builds run the tests and package an ad hoc signed DMG for Apple silicon. The workflow mounts the image to verify the app, architecture and Applications shortcut. Preview tags such as `v0.1.0-preview.2` also publish Rekr.dmg and its SHA-256 checksum as a prerelease. Update the download links in this file and docs/index.html once the new release is verified.
+
+Run `SIGN_ID=- ./build.sh` and then `./package-dmg.sh` to create build/Rekr.dmg locally.
+
 ## Direct distribution
 
 On a Mac with a Developer ID Application certificate and its private key, save a notarization profile once with `xcrun notarytool store-credentials rekr`. Use the certificate name from `security find-identity -v -p codesigning`.
@@ -67,4 +71,4 @@ On a Mac with a Developer ID Application certificate and its private key, save a
 SIGN_ID="Developer ID Application: YOUR LEGAL NAME (TEAMID)" ./release.sh
 ```
 
-The script submits the app to Apple for notarization, staples the ticket and checks Gatekeeper before packaging the release. Publish the final versioned ZIP from build, never notary.zip.
+The script submits the app to Apple for notarization, staples the ticket and checks Gatekeeper before packaging the release. Publish the final versioned DMG from build. The intermediate notary.zip is only for submission to Apple.
