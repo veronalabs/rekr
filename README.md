@@ -6,7 +6,7 @@ A tiny screen recorder for macOS by [VeronaLabs](https://veronalabs.com).
 
 ## Download the preview
 
-[Download Rekr for Apple silicon](https://veronalabs.github.io/rekr/) · macOS 15 or later · [GitHub releases and checksums](https://github.com/veronalabs/rekr/releases)
+[Download Rekr for Apple silicon](https://rekr.veronalabs.com/) · macOS 15 or later · [GitHub releases and checksums](https://github.com/veronalabs/rekr/releases)
 
 This test build is ad hoc signed and has not been notarized by Apple. macOS may block it on first launch. See [Apple’s guidance](https://support.apple.com/en-us/102445) or build from source below.
 
