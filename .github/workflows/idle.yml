@@ -1,0 +1,26 @@
+name: Measure idle Rekr
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  sample:
+    runs-on: macos-15
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Install Blood
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 3 https://github.com/anomalyco/blood/releases/download/v0.0.25/blood-0.0.25-macos-arm64.tar.gz -o blood.tar.gz
+          echo 'd480f13c805a11a829297fd5dcc9cb0cef71fbcbbacae87725dd3edaabdbe566  blood.tar.gz' | shasum -c -a 256 -
+          mkdir compiler
+          tar -xzf blood.tar.gz -C compiler
+          echo "$RUNNER_TEMP/compiler" >> "$GITHUB_PATH"
+      - name: Sample the idle menu bar app
+        run: |
+          SIGN_ID=- ./build.sh
+          sw_vers
+          sysctl -n machdep.cpu.brand_string
+          python3 scripts/idle.py | tee -a "$GITHUB_STEP_SUMMARY"
