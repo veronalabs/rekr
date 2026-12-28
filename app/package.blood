@@ -8,7 +8,7 @@ Package {
             c_sources: ["native/rekr.m"]
             include_dirs: ["native"]
             c_flags: ["-fobjc-arc"]
-            frameworks: ["AppKit", "AVFoundation", "Carbon", "CoreMedia", "CoreVideo", "Foundation", "QuartzCore", "ScreenCaptureKit", "VideoToolbox"]
+            frameworks: ["AppKit", "AVFoundation", "Carbon", "CoreMedia", "CoreVideo", "Foundation", "ImageIO", "QuartzCore", "ScreenCaptureKit", "VideoToolbox"]
         }
     }
 }

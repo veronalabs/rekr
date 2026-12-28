@@ -6,27 +6,27 @@ extern service Mac {
     fn next_event() -> u32 = "rekr_next_event"
     fn pref(key: [u8], fallback: u32) -> u32 = "rekr_pref"
     fn set_pref(key: [u8], value: u32) -> () = "rekr_set_pref"
-    fn show_ready(mode: u32, mic: u32) -> () = "rekr_show_ready"
+    fn show_ready(image: u32, mode: u32, mic: u32) -> () = "rekr_show_ready"
     fn show_recording(time: [u8]) -> () = "rekr_show_recording"
-    fn show_copied(detail: [u8]) -> () = "rekr_show_copied"
+    fn show_copied(image: u32, detail: [u8]) -> () = "rekr_show_copied"
     fn show_message(text: [u8], settings: u32) -> () = "rekr_show_message"
     fn hide() -> () = "rekr_hide"
     fn choose(mode: u32) -> () = "rekr_choose"
     fn visible() -> u32 = "rekr_visible"
-    fn start(mode: u32, mic: u32, h264: u32, path: [u8]) -> () = "rekr_start"
+    fn start(image: u32, mode: u32, mic: u32, h264: u32, path: [u8]) -> () = "rekr_start"
     fn stop() -> () = "rekr_stop"
     fn recording_began() -> () = "rekr_recording_began"
     fn recording_ended() -> () = "rekr_recording_ended"
     fn copy(path: [u8]) -> u32 = "rekr_copy"
     fn delete(path: [u8]) -> u32 = "rekr_delete"
     fn file_size(path: [u8]) -> u64 = "rekr_file_size"
-    fn new_path(mut out: [u8]) -> u64 = "rekr_new_path"
+    fn new_path(image: u32, h264: u32, mut out: [u8]) -> u64 = "rekr_new_path"
     fn bench(seconds: u32, h264: u32) -> u32 = "rekr_bench"
 }
 
 /// What the person or the recorder just did. Codes match native/rekr.h.
 @derive(Copy, Eq)
-pub enum Event { Toggle, Again, Delete, MicOff, MicOn, Close, Screen, Window, Area, Quit, Tick, Started, Finished, Failed, Cancelled, Icon, Codec, Expired, Denied, Unknown }
+pub enum Event { Toggle, Again, Delete, MicOff, MicOn, Close, Screen, Window, Area, Quit, Tick, Started, Finished, Failed, Cancelled, Icon, Codec, Expired, Denied, Video, Image, Unknown }
 
 pub fn event_of(code: u32) -> Event {
     match code {
@@ -49,6 +49,8 @@ pub fn event_of(code: u32) -> Event {
         17 => .Denied
         18 => .Close
         19 => .MicOn
+        20 => .Video
+        21 => .Image
         _ => .Unknown
     }
 }
@@ -79,6 +81,8 @@ pub fn step(state: State, event: Event) -> Step {
         }
         .Starting => match event {
             .Started => Step { state: .Recording, action: .ShowTime }
+            // An image is done at once; a video always starts first.
+            .Finished => Step { state: .Copied, action: .Copy }
             .Cancelled => Step { state: .Ready, action: .ShowReady }
             .Denied => Step { state: .Ready, action: .AskPermission }
             .Failed => Step { state: .Ready, action: .SaySorry }
@@ -132,21 +136,22 @@ pub fn size(bytes: u64) -> str {
 
 priv fn flip(x: u32) -> u32 { if x == 0 { 1 } else { 0 } }
 
-priv fn new_path() -> str needs { Mac } {
+priv fn new_path(image: u32, h264: u32) -> str needs { Mac } {
     let out: Vec<u8> = Vec.filled(1024, 0)
-    let n = Mac.new_path(mut out.items.slice_mut(0, 1024))
+    let n = Mac.new_path(image, h264, mut out.items.slice_mut(0, 1024))
     std.text.from_utf8_slice(out.view_of()[0..n]) ?? ""
 }
 
 priv fn run_app() -> () needs { Mac } {
     Mac.init()
+    let image: u32 = Mac.pref("image", 0)
     let mode: u32 = Mac.pref("mode", 0)
     let mic: u32 = Mac.pref("mic", 1)
     let h264: u32 = Mac.pref("h264", 0)
     let state: State = .Ready
     let path: str = ""
     let seconds: u64 = 0
-    Mac.show_ready(mode, mic)
+    Mac.show_ready(image, mode, mic)
     while true {
         let event = event_of(Mac.next_event())
         // Settings change only while nothing is being recorded.
@@ -155,13 +160,18 @@ priv fn run_app() -> () needs { Mac } {
             if picked != mode {
                 mode = picked
                 Mac.set_pref("mode", mode)
-                Mac.show_ready(mode, mic)
+                Mac.show_ready(image, mode, mic)
+            }
+            if event == .Video || event == .Image {
+                image = if event == .Image { 1 } else { 0 }
+                Mac.set_pref("image", image)
+                Mac.show_ready(image, mode, mic)
             }
             if event == .Screen || event == .Window || event == .Area { Mac.choose(mode) }
             if event == .MicOff || event == .MicOn {
                 mic = if event == .MicOn { 1 } else { 0 }
                 Mac.set_pref("mic", mic)
-                Mac.show_ready(mode, mic)
+                Mac.show_ready(image, mode, mic)
             }
         }
         if event == .Codec {
@@ -176,25 +186,25 @@ priv fn run_app() -> () needs { Mac } {
         state = next.state
         match next.action {
             .Nothing => {}
-            .ShowReady => Mac.show_ready(mode, mic)
-            .ShowOrHide => if Mac.visible() == 0 { Mac.show_ready(mode, mic) } else { Mac.hide() }
+            .ShowReady => Mac.show_ready(image, mode, mic)
+            .ShowOrHide => if Mac.visible() == 0 { Mac.show_ready(image, mode, mic) } else { Mac.hide() }
             .Start => {
                 seconds = 0
-                path = new_path()
-                Mac.start(mode, mic, h264, path)
+                path = new_path(image, h264)
+                Mac.start(image, mode, mic, h264, path)
             }
             .ShowTime => Mac.show_recording(clock(seconds))
             .Stop => Mac.stop()
             .Copy => {
                 let _ = Mac.copy(path)
-                Mac.show_copied("⌘V to paste, ${size(Mac.file_size(path))}")
+                Mac.show_copied(image, "⌘V to paste, ${size(Mac.file_size(path))}")
             }
             .Delete => {
                 let _ = Mac.delete(path)
                 Mac.hide()
             }
             .Hide => Mac.hide()
-            .SaySorry => Mac.show_message("Recording didn't start or save", 0)
+            .SaySorry => Mac.show_message(if image == 1 { "Screenshot didn't save" } else { "Recording didn't start or save" }, 0)
             .AskPermission => Mac.show_message("Allow Rekr to record the screen", 1)
             .Quit => return
         }
@@ -222,6 +232,13 @@ test "record, stop, paste" {
     let c = step(b.state, .Toggle)
     assert c == Step { state: .Saving, action: .Stop }
     assert step(c.state, .Finished) == Step { state: .Copied, action: .Copy }
+}
+
+test "an image is copied at once, with nothing to stop" {
+    let a = step(.Ready, .Toggle)
+    assert a == Step { state: .Starting, action: .Start }
+    assert step(a.state, .Finished) == Step { state: .Copied, action: .Copy }
+    assert step(a.state, .Failed) == Step { state: .Ready, action: .SaySorry }
 }
 
 test "a second press while saving does nothing" {
