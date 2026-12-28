@@ -1,0 +1,14 @@
+Package {
+    name: "rekr"
+    version: "0.1.0"
+    entry: "rekr.main"
+    ffi: Ffi {
+        symbols: ["rekr_*"]
+        macos: Link {
+            c_sources: ["native/rekr.m"]
+            include_dirs: ["native"]
+            c_flags: ["-fobjc-arc"]
+            frameworks: ["AppKit", "AVFoundation", "Carbon", "CoreMedia", "CoreVideo", "Foundation", "QuartzCore", "ScreenCaptureKit", "VideoToolbox"]
+        }
+    }
+}
