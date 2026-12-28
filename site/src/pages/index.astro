@@ -23,7 +23,7 @@ import Download from '../components/Download.astro';
 <h1>Record. Paste. Done<span>.</span></h1>
 <p>Record a video or take a screenshot.<br>Paste it straight into your conversation.</p>
 <Download />
-<small>Free forever · <a href={release.url}>{release.tag}</a> · {Math.round(release.bytes / 1000)} KB · Not notarized · {legacy ? "Apple silicon" : "Apple silicon + Intel (experimental)"} · macOS 15+ · <a href="#install">How to install</a></small>
+<small>Free forever · macOS 15+ · <a href="#install">Install guide</a></small>
 <div class="stage">
 <div class="bar"><img src="icon.svg" alt="" width="24" height="24">Rekr <span>File　 Edit　 View</span><i></i> Mon 9:41 AM</div>
 <div class="frame"></div>
@@ -90,6 +90,8 @@ import Download from '../components/Download.astro';
 <small>Other apps · <a href="https://screenrecords.app/screen-recorder-statistics/">Screen Records, September 29, 2026</a> · <a href="https://screenrecords.app/data/mac-screen-recorder-benchmarks-2026.csv">Raw CSV</a>. The publisher makes one of the tested apps. Medians of three runs on macOS 15.5, 60 samples per run after a 30-second warmup. Memory includes related processes. CPU is a percentage of one core. OBS had its preview running, QuickTime displayed its Open panel and Screen Charm had a microphone selected. These idle averages cannot be compared to Rekr’s recording peak.</small>
 </section>
 <section id="install" class="wrap"><div class="eyebrow">Installation</div><h2>From disk image<br>to menu bar.</h2>
+<small><a href={release.url}>{release.tag}</a> · {Math.round(release.bytes / 1000)} KB download{release.tag === 'v0.1.0-preview.3' && ' · 636 KB installed'}</small>
+<p>Rekr runs on Apple silicon with macOS 15 or later.{!legacy && ' Intel support is experimental.'}</p>
 <p>Open the download. Drag Rekr into Applications, then launch it. Allow screen recording in System Settings → Privacy &amp; Security. Reopen Rekr if prompted.</p>
 <p>This build is ad hoc signed. Apple hasn’t notarized it yet, so macOS may block it. <a href="https://support.apple.com/en-us/102445">Apple’s guidance ↗</a></p>
 <Download />

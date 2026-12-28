@@ -1,12 +1,12 @@
 # Rekr
 
-Record. Paste. Done.
+Record your screen or take a screenshot, then paste it with **⌘V**. Rekr saves files locally on your Mac.
 
-A tiny screen recorder and screenshot tool for macOS by [VeronaLabs](https://veronalabs.com).
+**[Download for Mac](https://rekr.veronalabs.com/)** · Free forever · macOS 15+
 
-## Download the preview
+[Preview 3](https://github.com/veronalabs/rekr/releases/tag/v0.1.0-preview.3) is a **292 KB download** and **636 KB installed**. The disk image is compressed. One build supports Apple silicon and Intel Macs. Intel support is experimental.
 
-[Download Rekr for Mac](https://rekr.veronalabs.com/) · macOS 15 or later · [GitHub releases and checksums](https://github.com/veronalabs/rekr/releases)
+## Install
 
 This test build is ad hoc signed and has not been notarized by Apple. macOS may block it on first launch. See [Apple’s guidance](https://support.apple.com/en-us/102445) or build from source below.
 
@@ -14,19 +14,14 @@ This test build is ad hoc signed and has not been notarized by Apple. macOS may 
 2. Look for Rekr in the menu bar. Choose Screen, Window or Area.
 3. When prompted, allow screen recording in System Settings → Privacy & Security → Screen & System Audio Recording. Reopen Rekr if prompted. Microphone access is optional.
 
-## Why
+## Use Rekr
 
-We wanted to press Record, press Stop and paste. So we built that and left out the rest.
+Choose **Screen**, **Window** or **Area**, then use the camera icons to switch modes.
 
-## Use it
+- **Video** — Press ⌥⌘R to start and again to stop. Turn on the mic if you want narration.
+- **Screenshot** — Press ⌥⌘R once to capture and copy the image.
 
-1. Choose the video camera for video or the still camera for screenshots. Pick Screen, Window or Area, then press **Record** or **Capture** (⌥⌘R).
-2. Press **Stop** (or ⌥⌘R again).
-3. Press ⌘V in Slack, Mail, Finder or wherever the video goes.
-
-For an image the button says **Capture**. There is nothing to stop: the screenshot is copied right away.
-
-Didn't like it? The bin button deletes the recording or screenshot. Otherwise it stays in `Movies/Rekr`.
+Paste with ⌘V in any app that accepts files. Rekr saves a copy in `Movies/Rekr`. Use the bin button to delete it.
 
 Click the menu bar icon to show or hide Rekr. Right-click it for the recordings folder, Plays Everywhere and Quit.
 
@@ -82,3 +77,5 @@ SIGN_ID="Developer ID Application: YOUR LEGAL NAME (TEAMID)" ./release.sh
 ```
 
 The script submits the app to Apple for notarization, staples the ticket and checks Gatekeeper before packaging the release. Publish the final versioned DMG from build. The intermediate notary.zip is only for submission to Apple.
+
+Built by [VeronaLabs](https://veronalabs.com), an independent software studio.
