@@ -8,8 +8,8 @@ import Download from '../components/Download.astro';
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Rekr — Record. Paste. Done.</title>
-<meta name="description" content="A free Mac menu bar app for screen recordings and screenshots. Record a screen, window or area, then paste the MP4 straight into a chat.">
+<title>Rekr — Lightweight screen recorder for Mac</title>
+<meta name="description" content="A lightweight Mac screen recorder that uses little memory. Capture video or screenshots and paste them straight into a chat. Free forever.">
 <link rel="canonical" href={Astro.site} />
 <link rel="icon" href="icon.svg">
 <link rel="stylesheet" href="style.css">
@@ -20,10 +20,10 @@ import Download from '../components/Download.astro';
 <a href="#speed">Performance</a><a href="#compare">Compare</a><a href="https://github.com/veronalabs/rekr">GitHub ↗</a></nav></header>
 <main>
 <section class="hero">
-<h1>Record. Paste. Done<span>.</span></h1>
-<p>Record a video or take a screenshot.<br>Paste it straight into your conversation.</p>
+<h1>Light on memory.<br>Fast to paste<span>.</span></h1>
+<p>Record your Mac screen or take a screenshot.<br>Paste straight into a chat. No export step.</p>
 <Download />
-<small>Free forever · macOS 15+ · <a href="#install">Install guide</a></small>
+<small><span title="Download size">Just {Math.round(release.bytes / 1000)} KB</span> · Free forever · <a href="#install">macOS 15+</a></small>
 <div class="stage">
 <div class="bar"><img src="icon.svg" alt="" width="24" height="24">Rekr <span>File　 Edit　 View</span><i></i> Mon 9:41 AM</div>
 <div class="frame"></div>
@@ -51,7 +51,7 @@ import Download from '../components/Download.astro';
 </section>
 <section class="dark" id="speed"><div class="wrap">
 <div class="eyebrow">Performance</div><h2>Ready when you<br>hit Stop.</h2>
-<p>Rekr compresses video as you record. When you stop, there’s no separate export step.</p>
+<p>Your Mac compresses video as you record. In our 10-second test, Rekr used 100 MB of memory at its peak and finished the file in under a second with either codec.</p>
 <div class="switch"><button aria-pressed="true">HEVC</button><button aria-pressed="false">H.264</button></div>
 <div class="metrics" aria-live="polite"><div><strong>20 ms</strong>To finish the file</div><div><strong>100 MB</strong>Peak app memory</div><div><strong>6%</strong>CPU · one core</div><div><strong>6.2 MB</strong>10-second file</div></div>
 <small>Both runs reported zero dropped frames. Project benchmark on an M2 Pro, macOS 27, recording a 3024 × 1964 window of scrolling code for 10 seconds at up to 60 fps. CPU and memory cover Rekr alone. System capture processes are excluded. Your results will vary. <a href="https://github.com/veronalabs/rekr#how-fast">Test method ↗</a></small>
@@ -74,8 +74,8 @@ import Download from '../components/Download.astro';
 <small>Only Rekr has measurements under the test conditions above. We haven’t measured these other apps on the same Mac, so we can’t rank CPU use, memory or speed.</small>
 </section>
 <section class="wrap idle"><div class="eyebrow">Idle resource use</div>
-<h2>While you wait<br>to record.</h2>
-<p>Rekr used about 54 MB of memory while idle. We tested it separately on a virtual Mac, so the figures below aren’t a head-to-head ranking.</p>
+<h2>Light on memory,<br>even on standby.</h2>
+<p>Waiting in the menu bar, Rekr used about 54 MB of memory and less than 0.01% of one CPU core in our test. We tested it separately on a virtual Mac, so the figures below aren’t a head-to-head ranking.</p>
 <table><thead><tr><th>App</th><th>Installed</th><th>Idle RAM</th><th>Idle CPU</th></tr></thead><tbody>
 <tr class="ours"><th scope="row">Rekr <small>Preview 3 size · separate idle test</small></th><td>636 KB</td><td>53.61 MB</td><td>&lt;0.01%</td></tr>
 <tr><th>Screen Records <small>0.1.5</small></th><td>10.9 MB</td><td>114.8 MB</td><td>0.4%</td></tr>
