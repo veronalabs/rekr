@@ -1,0 +1,29 @@
+name: Package verified preview 1
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: macos-15-intel
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Verify the original app and package it without recompiling
+        run: |
+          curl -fsSL --retry 3 https://github.com/veronalabs/rekr/releases/download/v0.1.0-preview.1/Rekr-0.1.0-preview.1-arm64.zip -o preview.zip
+          echo 'a0e4b9ef5e9db7281c82d9fc6680bfdfb5654ca9a86c50028ebb0aca69f529e3  preview.zip' | shasum -c -a 256 -
+          ditto -x -k preview.zip build
+          ./package-dmg.sh
+          mkdir build/mount
+          hdiutil attach -readonly -nobrowse -mountpoint "$PWD/build/mount" build/Rekr.dmg
+          trap 'hdiutil detach "$PWD/build/mount"' EXIT
+          codesign --verify --strict build/mount/Rekr.app
+          test "$(readlink build/mount/Applications)" = /Applications
+          test "$(lipo -archs build/mount/Rekr.app/Contents/MacOS/rekr)" = arm64
+          shasum -a 256 build/Rekr.dmg
+      - uses: actions/upload-artifact@v7
+        with:
+          name: verified-dmg
+          path: build/Rekr.dmg

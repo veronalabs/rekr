@@ -2,9 +2,13 @@ name: Build Rekr
 on:
   push:
     branches: [main]
+    paths-ignore: ['docs/**', 'README.md', '.github/workflows/repackage.yml', '.github/workflows/site.yml']
     tags: ['v*-preview.*']
   pull_request:
   workflow_dispatch:
+concurrency:
+  group: mac-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:

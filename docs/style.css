@@ -58,3 +58,6 @@ nav,footer{gap:14px;font-size:12px}.brand{font-size:19px;gap:1px}.brand img{widt
 .panel{font-size:min(2.94vw,14px)}.panel button{padding:.75em .45em;min-width:4.7em}#record{margin:0 .2em;padding:.8em}.sample{font-size:11px}
 .flow{display:grid;gap:23px;padding:34px 0 64px}.wrap{padding:64px 0}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:24px 12px;font-size:14px}td,th{padding:14px 6px;font-size:15px}th{width:35%}small{font-size:13px}
 }
+
+.idle{border-top:1px solid #ddd}.idle tbody tr:first-child{color:inherit;background:none}.idle th{width:auto}.idle th small{margin:0;font-weight:400}.idle td,.idle th:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:600px){.idle td,.idle th,.idle th small{font-size:12px;padding:12px 3px}.idle th small{padding:0}.idle td{white-space:nowrap}}
